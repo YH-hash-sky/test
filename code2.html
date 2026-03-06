@@ -1,0 +1,354 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html><head><meta http-equiv="Content-Type" content="text/html; charset=utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge,IE=9,chrome=1"><meta name="generator" content="MATLAB R2019a"><title>Untitled</title><style type="text/css">.rtcContent { padding: 30px; } .CodeBlock { background-color: #F7F7F7; margin: 10px 0 10px 0;}
+.S0 { border-left: 0.833333313465118px solid rgb(233, 233, 233); border-right: 0.833333313465118px solid rgb(233, 233, 233); border-top: 0.833333313465118px solid rgb(233, 233, 233); border-bottom: 0px none rgb(0, 0, 0); border-radius: 4px 4px 0px 0px; padding: 6px 45px 0px 13px; line-height: 17.2339992523193px; min-height: 18px; white-space: nowrap; color: rgb(0, 0, 0); font-family: Menlo, Monaco, Consolas, 'Courier New', monospace; font-size: 14px;  }
+.S1 { border-left: 0.833333313465118px solid rgb(233, 233, 233); border-right: 0.833333313465118px solid rgb(233, 233, 233); border-top: 0px none rgb(0, 0, 0); border-bottom: 0px none rgb(0, 0, 0); border-radius: 0px; padding: 0px 45px 0px 13px; line-height: 17.2339992523193px; min-height: 18px; white-space: nowrap; color: rgb(0, 0, 0); font-family: Menlo, Monaco, Consolas, 'Courier New', monospace; font-size: 14px;  }
+.S2 { border-left: 0.833333313465118px solid rgb(233, 233, 233); border-right: 0.833333313465118px solid rgb(233, 233, 233); border-top: 0px none rgb(0, 0, 0); border-bottom: 0.833333313465118px solid rgb(233, 233, 233); border-radius: 0px 0px 4px 4px; padding: 0px 45px 4px 13px; line-height: 17.2339992523193px; min-height: 18px; white-space: nowrap; color: rgb(0, 0, 0); font-family: Menlo, Monaco, Consolas, 'Courier New', monospace; font-size: 14px;  }</style></head><body><div class = rtcContent><div class="CodeBlock"><div class="inlineWrapper"><div  class = 'S0'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">% 性能测试脚本</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>clear </span><span class="warning_squiggle_rte" style="color: rgb(160, 32, 240);">all</span><span>;</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>close </span><span style="color: rgb(160, 32, 240);">all</span><span>;</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>clc;</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">% 测试参数</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>lambda = 632.8e-9;  </span><span style="color: rgb(34, 139, 34);">% 波长 (m)</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>L = 0.01;           </span><span style="color: rgb(34, 139, 34);">% 计算窗口大小 (m)</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>N = 1024;           </span><span style="color: rgb(34, 139, 34);">% 初始采样点数</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>dx = L/N;           </span><span style="color: rgb(34, 139, 34);">% 初始采样间隔</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">% 测试不同图样</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>pattern_types = {</span><span style="color: rgb(160, 32, 240);">'gaussian'</span><span>, </span><span style="color: rgb(160, 32, 240);">'letter'</span><span>, </span><span style="color: rgb(160, 32, 240);">'circle'</span><span>, </span><span style="color: rgb(160, 32, 240);">'square'</span><span>, </span><span style="color: rgb(160, 32, 240);">'cross'</span><span>};</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>z_values = [0.01, 0.1, 1, 10];  </span><span style="color: rgb(34, 139, 34);">% 传输距离 (m)</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">% 初始化结果存储</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>times = zeros(length(z_values), length(pattern_types));</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>memory_usage = zeros(length(z_values), length(pattern_types));</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>errors = zeros(length(z_values), length(pattern_types));</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>psnr_values = zeros(length(z_values), length(pattern_types));</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">% 对每种图样进行测试</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(0, 0, 255);">for </span><span>p = 1:length(pattern_types)</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>    </span><span style="color: rgb(34, 139, 34);">% 生成测试光场</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>    </span><span style="color: rgb(0, 0, 255);">if </span><span>strcmp(pattern_types{p}, </span><span style="color: rgb(160, 32, 240);">'gaussian'</span><span>)</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>        [x, y] = meshgrid((-N/2:N/2-1)*dx);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>        w0 = 0.001;</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>        E0 = exp(-(x.^2 + y.^2)/w0^2);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>    </span><span style="color: rgb(0, 0, 255);">else</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>        E0 = generateComplexPattern(N, L, pattern_types{p});</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>    </span><span style="color: rgb(0, 0, 255);">end</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>    </span><span style="color: rgb(34, 139, 34);">% 保存原始光场用于误差计算</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>    E0_original = E0;</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>    </span><span style="color: rgb(34, 139, 34);">% 测试不同传输距离</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>    </span><span style="color: rgb(0, 0, 255);">for </span><span>i = 1:length(z_values)</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>        z = z_values(i);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>        </span><span style="color: rgb(34, 139, 34);">% 记录开始时间和内存使用</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>        tic;</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>        mem_before = memory;</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>        </span><span style="color: rgb(34, 139, 34);">% 执行变分辨率角谱法</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>        [optimal_N, ~] = calculateOptimalResolution(z, lambda, L);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>        E = variableResolutionAngularSpectrum(E0, dx, z, lambda, optimal_N);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>        </span><span style="color: rgb(34, 139, 34);">% 记录结束时间和内存使用</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>        times(i,p) = toc;</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>        mem_after = memory;</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>        memory_usage(i,p) = (mem_after.MemUsedMATLAB - mem_before.MemUsedMATLAB) / 1024^2;</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>        </span><span style="color: rgb(34, 139, 34);">% 计算误差（使用原始大小的E0作为参考）</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>        [errors(i,p), psnr_values(i,p)] = errorAnalysis(E0_original, E);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>        </span><span style="color: rgb(34, 139, 34);">% 结果保存路径</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>        result_folder = </span><span style="color: rgb(160, 32, 240);">'result'</span><span>;</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>        </span><span style="color: rgb(0, 0, 255);">if </span><span>~exist(result_folder, </span><span style="color: rgb(160, 32, 240);">'dir'</span><span>)</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>            mkdir(result_folder);  </span><span style="color: rgb(34, 139, 34);">% 创建文件夹如果不存在</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>        </span><span style="color: rgb(0, 0, 255);">end</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>        </span><span style="color: rgb(34, 139, 34);">% 保存输入光场和传输后光场</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>        </span><span style="color: rgb(34, 139, 34);">% 创建一个新图形</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>        figure;</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>        </span><span style="color: rgb(34, 139, 34);">% 显示输入光场</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>        subplot(1,2,1);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>        imagesc(abs(E0_original));</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>        title([</span><span style="color: rgb(160, 32, 240);">'输入光场 (' </span><span>pattern_types{p} </span><span style="color: rgb(160, 32, 240);">')'</span><span>]);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>        colorbar;</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>        </span><span style="color: rgb(34, 139, 34);">% 显示传输后光场</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>        subplot(1,2,2);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>        imagesc(abs(E));</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>        title([</span><span style="color: rgb(160, 32, 240);">'传输后光场 (z = ' </span><span>num2str(z) </span><span style="color: rgb(160, 32, 240);">'m, N = ' </span><span>num2str(optimal_N) </span><span style="color: rgb(160, 32, 240);">')'</span><span>]);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>        colorbar;</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>        </span><span style="color: rgb(34, 139, 34);">% 保存图形包含输入和传输后光场</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>        timestamp = datestr(now, </span><span style="color: rgb(160, 32, 240);">'yyyymmdd_HHMMSS'</span><span>);  </span><span style="color: rgb(34, 139, 34);">% 创建时间戳</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>        saveas(gcf, fullfile(result_folder, [</span><span style="color: rgb(160, 32, 240);">'fields_z_' </span><span>num2str(z) </span><span style="color: rgb(160, 32, 240);">'_N_' </span><span>num2str(optimal_N) </span><span style="color: rgb(160, 32, 240);">'_' </span><span>pattern_types{p} </span><span style="color: rgb(160, 32, 240);">'_' </span><span>timestamp </span><span style="color: rgb(160, 32, 240);">'.png'</span><span>]));</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>        close(gcf);  </span><span style="color: rgb(34, 139, 34);">% 关闭当前图形，释放内存</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>    </span><span style="color: rgb(0, 0, 255);">end</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(0, 0, 255);">end</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">% 显示性能结果并保存</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>result_folder = </span><span style="color: rgb(160, 32, 240);">'result'</span><span>;</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(0, 0, 255);">if </span><span>~exist(result_folder, </span><span style="color: rgb(160, 32, 240);">'dir'</span><span>)</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>    mkdir(result_folder);  </span><span style="color: rgb(34, 139, 34);">% 创建文件夹如果不存在</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(0, 0, 255);">end</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>figure;</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">% 计算时间</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>subplot(2,2,1);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>plot(z_values, times, </span><span style="color: rgb(160, 32, 240);">'o-'</span><span>);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>xlabel(</span><span style="color: rgb(160, 32, 240);">'传输距离 (m)'</span><span>);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>ylabel(</span><span style="color: rgb(160, 32, 240);">'计算时间 (s)'</span><span>);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>title(</span><span style="color: rgb(160, 32, 240);">'计算时间随传输距离的变化'</span><span>);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>legend(pattern_types, </span><span style="color: rgb(160, 32, 240);">'Location'</span><span>, </span><span style="color: rgb(160, 32, 240);">'best'</span><span>);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">% 保存计算时间图</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>saveas(gcf, fullfile(result_folder, </span><span style="color: rgb(160, 32, 240);">'computation_time_vs_distance.png'</span><span>));</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">% 内存使用</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>subplot(2,2,2);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>plot(z_values, memory_usage, </span><span style="color: rgb(160, 32, 240);">'o-'</span><span>);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>xlabel(</span><span style="color: rgb(160, 32, 240);">'传输距离 (m)'</span><span>);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>ylabel(</span><span style="color: rgb(160, 32, 240);">'内存使用 (MB)'</span><span>);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>title(</span><span style="color: rgb(160, 32, 240);">'内存使用随传输距离的变化'</span><span>);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>legend(pattern_types, </span><span style="color: rgb(160, 32, 240);">'Location'</span><span>, </span><span style="color: rgb(160, 32, 240);">'best'</span><span>);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">% 保存内存使用图</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>saveas(gcf, fullfile(result_folder, </span><span style="color: rgb(160, 32, 240);">'memory_usage_vs_distance.png'</span><span>));</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">% 相对误差</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>subplot(2,2,3);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>plot(z_values, errors, </span><span style="color: rgb(160, 32, 240);">'o-'</span><span>);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>xlabel(</span><span style="color: rgb(160, 32, 240);">'传输距离 (m)'</span><span>);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>ylabel(</span><span style="color: rgb(160, 32, 240);">'相对误差'</span><span>);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>title(</span><span style="color: rgb(160, 32, 240);">'相对误差随传输距离的变化'</span><span>);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>legend(pattern_types, </span><span style="color: rgb(160, 32, 240);">'Location'</span><span>, </span><span style="color: rgb(160, 32, 240);">'best'</span><span>);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">% 保存相对误差图</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>saveas(gcf, fullfile(result_folder, </span><span style="color: rgb(160, 32, 240);">'relative_error_vs_distance.png'</span><span>));</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">% 峰值信噪比</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>subplot(2,2,4);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>plot(z_values, psnr_values, </span><span style="color: rgb(160, 32, 240);">'o-'</span><span>);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>xlabel(</span><span style="color: rgb(160, 32, 240);">'传输距离 (m)'</span><span>);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>ylabel(</span><span style="color: rgb(160, 32, 240);">'PSNR (dB)'</span><span>);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>title(</span><span style="color: rgb(160, 32, 240);">'峰值信噪比随传输距离的变化'</span><span>);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>legend(pattern_types, </span><span style="color: rgb(160, 32, 240);">'Location'</span><span>, </span><span style="color: rgb(160, 32, 240);">'best'</span><span>);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">% 保存峰值信噪比图</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>saveas(gcf, fullfile(result_folder, </span><span style="color: rgb(160, 32, 240);">'psnr_vs_distance.png'</span><span>));</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>close(gcf);  </span><span style="color: rgb(34, 139, 34);">% 关闭当前图形，释放内存</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">% 保存结果</span></span></div></div><div class="inlineWrapper"><div  class = 'S2'><span style="white-space: pre;"><span>save(</span><span style="color: rgb(160, 32, 240);">'performance_results.mat'</span><span>, </span><span style="color: rgb(160, 32, 240);">'times'</span><span>, </span><span style="color: rgb(160, 32, 240);">'memory_usage'</span><span>, </span><span style="color: rgb(160, 32, 240);">'errors'</span><span>, </span><span style="color: rgb(160, 32, 240);">'psnr_values'</span><span>, </span><span style="color: rgb(160, 32, 240);">'z_values'</span><span>, </span><span style="color: rgb(160, 32, 240);">'pattern_types'</span><span>);</span></span></div></div></div><div class="CodeBlock"><div class="inlineWrapper"><div  class = 'S0'><span style="white-space: pre;"><span style="color: rgb(0, 0, 255);">function </span><span>E = variableResolutionAngularSpectrum(E0, dx, z, lambda, optimal_N)</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">% 变分辨率角谱法实现</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">% 输入参数：</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">%   E0: 输入光场</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">%   dx: 初始采样间隔</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">%   z: 传输距离</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">%   lambda: 波长</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">%   optimal_N: 最优采样点数</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">% 输出参数：</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">%   E: 传输后的光场</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">% 获取输入光场大小</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>[N0, ~] = size(E0);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">% 如果当前分辨率不是最优分辨率，进行重采样</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(0, 0, 255);">if </span><span>N0 ~= optimal_N</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>    </span><span style="color: rgb(34, 139, 34);">% 使用插值进行重采样</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>    [x0, y0] = meshgrid(linspace(-1, 1, N0));</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>    [x1, y1] = meshgrid(linspace(-1, 1, optimal_N));</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>    E0 = interp2(x0, y0, E0, x1, y1, </span><span style="color: rgb(160, 32, 240);">'cubic'</span><span>);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(0, 0, 255);">end</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">% 计算新的采样间隔</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>dx_new = dx * N0/optimal_N;</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">% 计算角谱传递函数</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>k = 2*pi/lambda;</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>[fx, fy] = meshgrid((-optimal_N/2:optimal_N/2-1)/(optimal_N*dx_new));</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>H = exp(1i*k*z*sqrt(1-(lambda*fx).^2-(lambda*fy).^2));</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>H = fftshift(H);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">% 执行角谱法计算</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>E0_fft = fft2(E0);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>E = ifft2(E0_fft .* H);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(0, 0, 255);">end </span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(0, 0, 255);">function </span><span>[optimal_N, optimal_dx] = calculateOptimalResolution(z, lambda, L)</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">% 根据传输距离计算最优分辨率</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">% 输入参数：</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">%   z: 传输距离 (m)</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">%   lambda: 波长 (m)</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">%   L: 计算窗口大小 (m)</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">% 输出参数：</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">%   optimal_N: 最优采样点数</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">%   optimal_dx: 最优采样间隔</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">% 计算菲涅尔数</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>F = L^2/(lambda*z);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">% 根据菲涅尔数确定最优分辨率</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(0, 0, 255);">if </span><span>F &gt; 10  </span><span style="color: rgb(34, 139, 34);">% 近场</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>    optimal_N = 2048;</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(0, 0, 255);">elseif </span><span>F &lt; 0.1  </span><span style="color: rgb(34, 139, 34);">% 远场</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>    optimal_N = 512;</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(0, 0, 255);">else</span><span>  </span><span style="color: rgb(34, 139, 34);">% 过渡区</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>    </span><span style="color: rgb(34, 139, 34);">% 使用平滑过渡函数</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>    optimal_N = round(2048 * exp(-F/5));</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(0, 0, 255);">end</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">% 确保采样点数为2的幂次方</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>optimal_N = 2^ceil(log2(optimal_N));</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">% 计算最优采样间隔</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>optimal_dx = L/optimal_N;</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(0, 0, 255);">end </span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(0, 0, 255);">function </span><span>E0 = generateComplexPattern(N, L, pattern_type)</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">% 生成复杂测试图样</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">% 输入参数：</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">%   N: 采样点数</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">%   L: 计算窗口大小</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">%   pattern_type: 图样类型 ('letter', 'circle', 'square', 'cross')</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">% 输出参数：</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">%   E0: 生成的光场</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>[x, y] = meshgrid(linspace(-L/2, L/2, N));</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>E0 = zeros(N, N);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(0, 0, 255);">switch </span><span>pattern_type</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>    </span><span style="color: rgb(0, 0, 255);">case </span><span style="color: rgb(160, 32, 240);">'letter'</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>        </span><span style="color: rgb(34, 139, 34);">% 生成字母"A"的图样</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>        E0(abs(x) &lt; 0.001 &amp; y &gt; -0.002 &amp; y &lt; 0.002) = 1;</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>        E0(abs(y) &lt; 0.001 &amp; x &gt; -0.002 &amp; x &lt; 0.002) = 1;</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>        E0(abs(x-y) &lt; 0.001 &amp; x &gt; 0 &amp; y &gt; 0) = 1;</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>        </span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>    </span><span style="color: rgb(0, 0, 255);">case </span><span style="color: rgb(160, 32, 240);">'circle'</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>        </span><span style="color: rgb(34, 139, 34);">% 生成圆形图样</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>        r = sqrt(x.^2 + y.^2);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>        E0(r &lt; 0.002) = 1;</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>        </span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>    </span><span style="color: rgb(0, 0, 255);">case </span><span style="color: rgb(160, 32, 240);">'square'</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>        </span><span style="color: rgb(34, 139, 34);">% 生成方形图样</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>        E0(abs(x) &lt; 0.002 &amp; abs(y) &lt; 0.002) = 1;</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>        </span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>    </span><span style="color: rgb(0, 0, 255);">case </span><span style="color: rgb(160, 32, 240);">'cross'</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>        </span><span style="color: rgb(34, 139, 34);">% 生成十字图样</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>        E0(abs(x) &lt; 0.002 &amp; abs(y) &lt; 0.0005) = 1;</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>        E0(abs(x) &lt; 0.0005 &amp; abs(y) &lt; 0.002) = 1;</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>        </span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>    </span><span style="color: rgb(0, 0, 255);">otherwise</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>        error(</span><span style="color: rgb(160, 32, 240);">'未知的图样类型'</span><span>);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(0, 0, 255);">end</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(0, 0, 255);">end </span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(0, 0, 255);">function </span><span>[relative_error, psnr] = errorAnalysis(E1, E2)</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">% 计算两个光场之间的误差</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">% 输入参数：</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">%   E1: 参考光场</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">%   E2: 待比较光场</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">% 输出参数：</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">%   relative_error: 相对误差</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">%   psnr: 峰值信噪比</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">% 检查并调整大小</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>[N1, M1] = size(E1);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>[N2, M2] = size(E2);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(0, 0, 255);">if </span><span>N1 ~= N2 || M1 ~= M2</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>    </span><span style="color: rgb(34, 139, 34);">% 如果大小不同，将E2重采样到E1的大小</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>    [x1, y1] = meshgrid(linspace(-1, 1, N1));</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>    [x2, y2] = meshgrid(linspace(-1, 1, N2));</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>    E2 = interp2(x2, y2, E2, x1, y1, </span><span style="color: rgb(160, 32, 240);">'cubic'</span><span>);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(0, 0, 255);">end</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">% 计算相对误差</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>relative_error = norm(abs(E1) - abs(E2)) / norm(abs(E1));</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">% 计算峰值信噪比</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>max_signal = (max(abs(E1(:))))^2;  </span><span style="color: rgb(34, 139, 34);">% 先取最大值，再平方</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>mse = mean((abs(E1(:)) - abs(E2(:))).^2);  </span><span style="color: rgb(34, 139, 34);">% 使用.^进行元素级幂运算</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>psnr = 10 * log10(max_signal / mse);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(0, 0, 255);">end </span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(0, 0, 255);">function </span><span class="warning_squiggle_rte">testLimits</span><span>()</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">% 测试变分辨率角谱法在极限情况下的性能</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">% 参数设置</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>lambda = 632.8e-9;  </span><span style="color: rgb(34, 139, 34);">% 波长 (m)</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>L = 0.01;           </span><span style="color: rgb(34, 139, 34);">% 计算窗口大小 (m)</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>N = 1024;           </span><span style="color: rgb(34, 139, 34);">% 初始采样点数</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>dx = L/N;           </span><span style="color: rgb(34, 139, 34);">% 初始采样间隔</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">% 生成测试光场</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>[x, y] = meshgrid((-N/2:N/2-1)*dx);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>w0 = 0.001;         </span><span style="color: rgb(34, 139, 34);">% 束腰半径</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>E0 = exp(-(x.^2 + y.^2)/w0^2);  </span><span style="color: rgb(34, 139, 34);">% 高斯光束</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">% 测试极近场</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>z_near = 1e-6;  </span><span style="color: rgb(34, 139, 34);">% 极近场距离</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>[optimal_N_near, ~] = calculateOptimalResolution(z_near, lambda, L);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>E_near = variableResolutionAngularSpectrum(E0, dx, z_near, lambda, optimal_N_near);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">% 测试极远场</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>z_far = 1e3;    </span><span style="color: rgb(34, 139, 34);">% 极远场距离</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>[optimal_N_far, ~] = calculateOptimalResolution(z_far, lambda, L);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>E_far = variableResolutionAngularSpectrum(E0, dx, z_far, lambda, optimal_N_far);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">% 显示结果</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">% 创建 result 文件夹（如果不存在）</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(0, 0, 255);">if </span><span>~exist(</span><span style="color: rgb(160, 32, 240);">'result'</span><span>, </span><span style="color: rgb(160, 32, 240);">'dir'</span><span>)</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>    mkdir(</span><span style="color: rgb(160, 32, 240);">'result'</span><span>);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(0, 0, 255);">end</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">% 绘制输入光场及其变换</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>figure;</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">% 输入光场</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>subplot(2,2,1);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>imagesc(abs(E0));</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>title(</span><span style="color: rgb(160, 32, 240);">'输入光场'</span><span>);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>colorbar;</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">% 极近场</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>subplot(2,2,2);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>imagesc(abs(E_near));</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>title([</span><span style="color: rgb(160, 32, 240);">'极近场 (z = ' </span><span>num2str(z_near) </span><span style="color: rgb(160, 32, 240);">'m, N = ' </span><span>num2str(optimal_N_near) </span><span style="color: rgb(160, 32, 240);">')'</span><span>]);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>colorbar;</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">% 极远场</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>subplot(2,2,3);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>imagesc(abs(E_far));</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>title([</span><span style="color: rgb(160, 32, 240);">'极远场 (z = ' </span><span>num2str(z_far) </span><span style="color: rgb(160, 32, 240);">'m, N = ' </span><span>num2str(optimal_N_far) </span><span style="color: rgb(160, 32, 240);">')'</span><span>]);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>colorbar;</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">% 保存图像到 result 文件夹</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>saveas(gcf, </span><span style="color: rgb(160, 32, 240);">'result/field_results.png'</span><span>);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">% 计算误差（使用原始大小的E0作为参考）</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>[error_near, psnr_near] = errorAnalysis(E0, E_near);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>[error_far, psnr_far] = errorAnalysis(E0, E_far);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(34, 139, 34);">% 显示误差信息</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>fprintf(</span><span style="color: rgb(160, 32, 240);">'极近场测试结果：\n'</span><span>);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>fprintf(</span><span style="color: rgb(160, 32, 240);">'相对误差：%.6f\n'</span><span>, error_near);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>fprintf(</span><span style="color: rgb(160, 32, 240);">'峰值信噪比：%.2f dB\n\n'</span><span>, psnr_near);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>fprintf(</span><span style="color: rgb(160, 32, 240);">'极远场测试结果：\n'</span><span>);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>fprintf(</span><span style="color: rgb(160, 32, 240);">'相对误差：%.6f\n'</span><span>, error_far);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span>fprintf(</span><span style="color: rgb(160, 32, 240);">'峰值信噪比：%.2f dB\n'</span><span>, psnr_far);</span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S1'><span style="white-space: pre;"><span style="color: rgb(0, 0, 255);">end </span></span></div></div><div class="inlineWrapper"><div  class = 'S1'></div></div><div class="inlineWrapper"><div  class = 'S2'></div></div></div></div>
+<br>
+<!-- 
+##### SOURCE BEGIN #####
+% 性能测试脚本
+
+clear all;
+close all;
+clc;
+
+% 测试参数
+lambda = 632.8e-9;  % 波长 (m)
+L = 0.01;           % 计算窗口大小 (m)
+N = 1024;           % 初始采样点数
+dx = L/N;           % 初始采样间隔
+
+% 测试不同图样
+pattern_types = {'gaussian', 'letter', 'circle', 'square', 'cross'};
+z_values = [0.01, 0.1, 1, 10];  % 传输距离 (m)
+
+% 初始化结果存储
+times = zeros(length(z_values), length(pattern_types));
+memory_usage = zeros(length(z_values), length(pattern_types));
+errors = zeros(length(z_values), length(pattern_types));
+psnr_values = zeros(length(z_values), length(pattern_types));
+
+% 对每种图样进行测试
+for p = 1:length(pattern_types)
+    % 生成测试光场
+    if strcmp(pattern_types{p}, 'gaussian')
+        [x, y] = meshgrid((-N/2:N/2-1)*dx);
+        w0 = 0.001;
+        E0 = exp(-(x.^2 + y.^2)/w0^2);
+    else
+        E0 = generateComplexPattern(N, L, pattern_types{p});
+    end
+
+    % 保存原始光场用于误差计算
+    E0_original = E0;
+
+    % 测试不同传输距离
+    for i = 1:length(z_values)
+        z = z_values(i);
+
+        % 记录开始时间和内存使用
+        tic;
+        mem_before = memory;
+
+        % 执行变分辨率角谱法
+        [optimal_N, ~] = calculateOptimalResolution(z, lambda, L);
+        E = variableResolutionAngularSpectrum(E0, dx, z, lambda, optimal_N);
+
+        % 记录结束时间和内存使用
+        times(i,p) = toc;
+        mem_after = memory;
+        memory_usage(i,p) = (mem_after.MemUsedMATLAB - mem_before.MemUsedMATLAB) / 1024^2;
+
+        % 计算误差（使用原始大小的E0作为参考）
+        [errors(i,p), psnr_values(i,p)] = errorAnalysis(E0_original, E);
+
+        % 结果保存路径
+        result_folder = 'result';
+        if ~exist(result_folder, 'dir')
+            mkdir(result_folder);  % 创建文件夹如果不存在
+        end
+
+        % 保存输入光场和传输后光场
+        % 创建一个新图形
+        figure;
+
+        % 显示输入光场
+        subplot(1,2,1);
+        imagesc(abs(E0_original));
+        title(['输入光场 (' pattern_types{p} ')']);
+        colorbar;
+
+        % 显示传输后光场
+        subplot(1,2,2);
+        imagesc(abs(E));
+        title(['传输后光场 (z = ' num2str(z) 'm, N = ' num2str(optimal_N) ')']);
+        colorbar;
+
+        % 保存图形包含输入和传输后光场
+        timestamp = datestr(now, 'yyyymmdd_HHMMSS');  % 创建时间戳
+        saveas(gcf, fullfile(result_folder, ['fields_z_' num2str(z) '_N_' num2str(optimal_N) '_' pattern_types{p} '_' timestamp '.png']));
+
+        close(gcf);  % 关闭当前图形，释放内存
+    end
+end
+
+% 显示性能结果并保存
+result_folder = 'result';
+if ~exist(result_folder, 'dir')
+    mkdir(result_folder);  % 创建文件夹如果不存在
+end
+
+figure;
+
+% 计算时间
+subplot(2,2,1);
+plot(z_values, times, 'o-');
+xlabel('传输距离 (m)');
+ylabel('计算时间 (s)');
+title('计算时间随传输距离的变化');
+legend(pattern_types, 'Location', 'best');
+
+% 保存计算时间图
+saveas(gcf, fullfile(result_folder, 'computation_time_vs_distance.png'));
+
+% 内存使用
+subplot(2,2,2);
+plot(z_values, memory_usage, 'o-');
+xlabel('传输距离 (m)');
+ylabel('内存使用 (MB)');
+title('内存使用随传输距离的变化');
+legend(pattern_types, 'Location', 'best');
+
+% 保存内存使用图
+saveas(gcf, fullfile(result_folder, 'memory_usage_vs_distance.png'));
+
+% 相对误差
+subplot(2,2,3);
+plot(z_values, errors, 'o-');
+xlabel('传输距离 (m)');
+ylabel('相对误差');
+title('相对误差随传输距离的变化');
+legend(pattern_types, 'Location', 'best');
+
+% 保存相对误差图
+saveas(gcf, fullfile(result_folder, 'relative_error_vs_distance.png'));
+
+% 峰值信噪比
+subplot(2,2,4);
+plot(z_values, psnr_values, 'o-');
+xlabel('传输距离 (m)');
+ylabel('PSNR (dB)');
+title('峰值信噪比随传输距离的变化');
+legend(pattern_types, 'Location', 'best');
+
+% 保存峰值信噪比图
+saveas(gcf, fullfile(result_folder, 'psnr_vs_distance.png'));
+
+close(gcf);  % 关闭当前图形，释放内存
+
+% 保存结果
+save('performance_results.mat', 'times', 'memory_usage', 'errors', 'psnr_values', 'z_values', 'pattern_types');
+%%
+function E = variableResolutionAngularSpectrum(E0, dx, z, lambda, optimal_N)
+% 变分辨率角谱法实现
+% 输入参数：
+%   E0: 输入光场
+%   dx: 初始采样间隔
+%   z: 传输距离
+%   lambda: 波长
+%   optimal_N: 最优采样点数
+% 输出参数：
+%   E: 传输后的光场
+
+% 获取输入光场大小
+[N0, ~] = size(E0);
+
+% 如果当前分辨率不是最优分辨率，进行重采样
+if N0 ~= optimal_N
+    % 使用插值进行重采样
+    [x0, y0] = meshgrid(linspace(-1, 1, N0));
+    [x1, y1] = meshgrid(linspace(-1, 1, optimal_N));
+    E0 = interp2(x0, y0, E0, x1, y1, 'cubic');
+end
+
+% 计算新的采样间隔
+dx_new = dx * N0/optimal_N;
+
+% 计算角谱传递函数
+k = 2*pi/lambda;
+[fx, fy] = meshgrid((-optimal_N/2:optimal_N/2-1)/(optimal_N*dx_new));
+H = exp(1i*k*z*sqrt(1-(lambda*fx).^2-(lambda*fy).^2));
+H = fftshift(H);
+
+% 执行角谱法计算
+E0_fft = fft2(E0);
+E = ifft2(E0_fft .* H);
+
+end 
+function [optimal_N, optimal_dx] = calculateOptimalResolution(z, lambda, L)
+% 根据传输距离计算最优分辨率
+% 输入参数：
+%   z: 传输距离 (m)
+%   lambda: 波长 (m)
+%   L: 计算窗口大小 (m)
+% 输出参数：
+%   optimal_N: 最优采样点数
+%   optimal_dx: 最优采样间隔
+
+% 计算菲涅尔数
+F = L^2/(lambda*z);
+
+% 根据菲涅尔数确定最优分辨率
+if F > 10  % 近场
+    optimal_N = 2048;
+elseif F < 0.1  % 远场
+    optimal_N = 512;
+else  % 过渡区
+    % 使用平滑过渡函数
+    optimal_N = round(2048 * exp(-F/5));
+end
+
+% 确保采样点数为2的幂次方
+optimal_N = 2^ceil(log2(optimal_N));
+
+% 计算最优采样间隔
+optimal_dx = L/optimal_N;
+
+end 
+function E0 = generateComplexPattern(N, L, pattern_type)
+% 生成复杂测试图样
+% 输入参数：
+%   N: 采样点数
+%   L: 计算窗口大小
+%   pattern_type: 图样类型 ('letter', 'circle', 'square', 'cross')
+% 输出参数：
+%   E0: 生成的光场
+
+[x, y] = meshgrid(linspace(-L/2, L/2, N));
+E0 = zeros(N, N);
+
+switch pattern_type
+    case 'letter'
+        % 生成字母"A"的图样
+        E0(abs(x) < 0.001 & y > -0.002 & y < 0.002) = 1;
+        E0(abs(y) < 0.001 & x > -0.002 & x < 0.002) = 1;
+        E0(abs(x-y) < 0.001 & x > 0 & y > 0) = 1;
+        
+    case 'circle'
+        % 生成圆形图样
+        r = sqrt(x.^2 + y.^2);
+        E0(r < 0.002) = 1;
+        
+    case 'square'
+        % 生成方形图样
+        E0(abs(x) < 0.002 & abs(y) < 0.002) = 1;
+        
+    case 'cross'
+        % 生成十字图样
+        E0(abs(x) < 0.002 & abs(y) < 0.0005) = 1;
+        E0(abs(x) < 0.0005 & abs(y) < 0.002) = 1;
+        
+    otherwise
+        error('未知的图样类型');
+end
+
+end 
+function [relative_error, psnr] = errorAnalysis(E1, E2)
+% 计算两个光场之间的误差
+% 输入参数：
+%   E1: 参考光场
+%   E2: 待比较光场
+% 输出参数：
+%   relative_error: 相对误差
+%   psnr: 峰值信噪比
+
+% 检查并调整大小
+[N1, M1] = size(E1);
+[N2, M2] = size(E2);
+
+if N1 ~= N2 || M1 ~= M2
+    % 如果大小不同，将E2重采样到E1的大小
+    [x1, y1] = meshgrid(linspace(-1, 1, N1));
+    [x2, y2] = meshgrid(linspace(-1, 1, N2));
+    E2 = interp2(x2, y2, E2, x1, y1, 'cubic');
+end
+
+% 计算相对误差
+relative_error = norm(abs(E1) - abs(E2)) / norm(abs(E1));
+
+% 计算峰值信噪比
+max_signal = (max(abs(E1(:))))^2;  % 先取最大值，再平方
+mse = mean((abs(E1(:)) - abs(E2(:))).^2);  % 使用.^进行元素级幂运算
+psnr = 10 * log10(max_signal / mse);
+
+end 
+function testLimits()
+% 测试变分辨率角谱法在极限情况下的性能
+
+% 参数设置
+lambda = 632.8e-9;  % 波长 (m)
+L = 0.01;           % 计算窗口大小 (m)
+N = 1024;           % 初始采样点数
+dx = L/N;           % 初始采样间隔
+
+% 生成测试光场
+[x, y] = meshgrid((-N/2:N/2-1)*dx);
+w0 = 0.001;         % 束腰半径
+E0 = exp(-(x.^2 + y.^2)/w0^2);  % 高斯光束
+
+% 测试极近场
+z_near = 1e-6;  % 极近场距离
+[optimal_N_near, ~] = calculateOptimalResolution(z_near, lambda, L);
+E_near = variableResolutionAngularSpectrum(E0, dx, z_near, lambda, optimal_N_near);
+
+% 测试极远场
+z_far = 1e3;    % 极远场距离
+[optimal_N_far, ~] = calculateOptimalResolution(z_far, lambda, L);
+E_far = variableResolutionAngularSpectrum(E0, dx, z_far, lambda, optimal_N_far);
+
+% 显示结果
+% 创建 result 文件夹（如果不存在）
+if ~exist('result', 'dir')
+    mkdir('result');
+end
+
+% 绘制输入光场及其变换
+figure;
+
+% 输入光场
+subplot(2,2,1);
+imagesc(abs(E0));
+title('输入光场');
+colorbar;
+
+% 极近场
+subplot(2,2,2);
+imagesc(abs(E_near));
+title(['极近场 (z = ' num2str(z_near) 'm, N = ' num2str(optimal_N_near) ')']);
+colorbar;
+
+% 极远场
+subplot(2,2,3);
+imagesc(abs(E_far));
+title(['极远场 (z = ' num2str(z_far) 'm, N = ' num2str(optimal_N_far) ')']);
+colorbar;
+
+% 保存图像到 result 文件夹
+saveas(gcf, 'result/field_results.png');
+
+% 计算误差（使用原始大小的E0作为参考）
+[error_near, psnr_near] = errorAnalysis(E0, E_near);
+[error_far, psnr_far] = errorAnalysis(E0, E_far);
+
+% 显示误差信息
+fprintf('极近场测试结果：\n');
+fprintf('相对误差：%.6f\n', error_near);
+fprintf('峰值信噪比：%.2f dB\n\n', psnr_near);
+
+fprintf('极远场测试结果：\n');
+fprintf('相对误差：%.6f\n', error_far);
+fprintf('峰值信噪比：%.2f dB\n', psnr_far);
+
+end
+##### SOURCE END #####
+--></body></html>
